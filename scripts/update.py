@@ -792,6 +792,12 @@ for i, d in enumerate(DATES + [D0 + dt.timedelta(days=5)]):
         w = wv('W0', 'wind_speed_10m', d, h)
         if w is not None and i * 24 + h <= 121:
             strip_wind.append([i * 24 + h, round(w, 1)])
+strip_windE = []
+for i, d in enumerate(DATES + [D0 + dt.timedelta(days=5)]):
+    for h in range(0, 24):
+        w = wv('E5', 'wind_speed_10m', d, h)
+        if w is not None and i * 24 + h <= 121:
+            strip_windE.append([i * 24 + h, round(w, 1)])
 strip_tides = [[round(hrs(t), 3), round(h, 2)] for t, h, k in TIDES if -6 <= hrs(t) <= 128]
 sst = [mean(vals(lambda h: mv(z, 'sea_surface_temperature', D0, h), range(0, 24)), None) for z in ('MF', 'M5')]
 
@@ -799,7 +805,7 @@ data = dict(
     v=1, gen=NOW.isoformat(timespec='minutes'), d0=D0.isoformat(),
     pulled='%s %d %s, %s' % (WD[NOW.weekday()], NOW.day, MON[NOW.month - 1], t12(NOW.hour)),
     hero=hero, days=DAYS, sc=SC, si=SINFO, SWX=SWX, TIDE_E=TIDE_E, reg=REG, MW=MW,
-    strip=dict(wind=strip_wind, tides=strip_tides, wins=WINS,
+    strip=dict(wind=strip_wind, windE=strip_windE, tides=strip_tides, wins=WINS,
                sun=[[round(r.hour + r.minute / 60, 2), round(s.hour + s.minute / 60, 2)] for r, s in SUN]),
     rain=rn, sst=[round(x, 1) if x is not None else None for x in sst], src=DIAG)
 
