@@ -204,11 +204,6 @@ h1,h2{letter-spacing:.02em}h2{text-transform:uppercase;letter-spacing:.12em;font
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <h2>Lore of the place</h2>
-  <div class="signs" id="loregrid"></div>
-</div></section>
-
-<section class="band" style="padding-top:0"><div class="wrap">
   <div class="panel">
     <h2>Wind &amp; tide</h2>
     <div class="fig"><svg id="strip" role="img" aria-label="Wind and tide, Saturday to Wednesday"></svg></div>
@@ -489,7 +484,7 @@ const render=()=>{
  setVB();document.querySelectorAll('#fsd button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d!=null?+b.dataset.d===day:+b.dataset.p===part));document.querySelectorAll('#vw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===view));
  map.innerHTML=o+lt+so+OVL.map(f=>f(px,Zm)).join('')+wb;
  if(sel&&mode===3){const si=+sel.dataset.s,di=+sel.dataset.d,pi=+sel.dataset.p,s=spots[si],v=SC(si,di,pi);tip.innerHTML=`<b>🏄 ${s.n}</b>, ${days[di].n} ${pi?'pm':'am'}: <b>${v}/10</b> · ${surfTxt(s,di,pi)}<div style="margin-top:6px">${s.ty} · best: NE-ish swell, ${TIDEW[s.tide]} · level: ${s.lvl}</div><div style="margin-top:4px;color:var(--mute)">${s.d}</div>`}
- else if(sel){const s=spots[+sel.dataset.s],v=SC(+sel.dataset.s,+sel.dataset.d,+sel.dataset.p);tip.innerHTML=`<b>${spi?SPECIES[spi].e+' '+SPECIES[spi].n+' · ':''}${s.n.replace(' (east)','')}</b>, ${days[+sel.dataset.d].n} ${+sel.dataset.p?'pm':'am'}: <b>${v}/10</b> · ${visTxt(s.n,+sel.dataset.d)} · ${s.d}${s.lo?`<div style="margin-top:6px;color:#ffd2bf">📜 ${s.lo}</div>`:''}`}
+ else if(sel){const s=spots[+sel.dataset.s],v=SC(+sel.dataset.s,+sel.dataset.d,+sel.dataset.p);tip.innerHTML=`<b>${spi?SPECIES[spi].e+' '+SPECIES[spi].n+' · ':''}${s.n.replace(' (east)','')}</b>, ${days[+sel.dataset.d].n} ${+sel.dataset.p?'pm':'am'}: <b>${v}/10</b> · ${visTxt(s.n,+sel.dataset.d)} · ${s.d}${s.lo?`<div style="margin-top:6px;color:#ffd2bf">💡 ${s.lo}</div>`:''}`}
  else tip.innerHTML=`<b>${d.n} ${part?'afternoon':'morning'}:</b> ${DMo(d)} · best window <b>${DW(d)}</b>`;
  if(sel)tip.insertAdjacentHTML('beforeend',' <button class="ago" data-meet>📌 Meet here</button>');
  document.getElementById('fstip').innerHTML=(spi?SPECIES[spi].e+' <b>'+SPECIES[spi].n+'</b> · ':'')+tip.innerHTML;
@@ -591,7 +586,6 @@ const lore=[
 ['mussel','The lost mussel reefs','Dense wild mussel beds covered the Firth floor until they were dredged out between about 1910 and the 1960s. Today the farms have taken their place, holding fish all year.',S('MPI','https://www.mpi.govt.nz/dmsdocument/4016/direct')+' · '+S('NZ Herald','https://nzherald.co.nz/sport/fishing-big-tides-great-for-snapper/IS367SCJXFWD75CX2VHJOPOJCY')],
 ['scale','Take what you need','Gulf snapper are estimated to be down more than 80% since people arrived. Bruce Duncan ("Captain Swish") rarely takes his limit and eats his fish fresh.',S('NZ Herald','https://nzherald.co.nz/the-country/news/science-shows-when-things-turned-bad-for-the-hauraki-gulfs-snapper/PRE53KWW5FG4NF4AKLGMBHWOG4')+' · '+S('NZ Herald','https://nzherald.co.nz/nz/the-secrets-of-captain-swish/PSNG5SHXZK4X4ETTXOYAND372U')]
 ];
-document.getElementById('loregrid').innerHTML=lore.map(x=>`<div class="sign lorec">${ico(x[0])}<div><h3>${x[1]}</h3><div class="m">${x[2]}</div><div class="src">${x[3]}</div></div></div>`).join('');
 const moonSvg=k=>{const r=22,c=27,rx=(r*Math.abs(2*k-1)).toFixed(1);return `<svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" fill="#1c4a60"/><path d="M${c} ${c-r}A${r} ${r} 0 0 1 ${c} ${c+r}A${rx} ${r} 0 0 ${k>.5?1:0} ${c} ${c-r}z" fill="#f3ecd2"/></svg>`};
 const MW=[
 ['Sat',.84,'Korekore-te-whiwhia','Lean','#e2582f','4:09am','4:40pm','Low 4:18am · High 10:40am · Low 4:50pm','4:40pm moon bite on the low-tide turn',0],
@@ -663,7 +657,7 @@ function rulesFor(r,s,m){const L=[],a=r.act;const S=a===0&&r.k?FSP[r.k]:null;
 function condTxt(di){const d=days[di];return `${d.sky} <b>${d.n}</b> ${d.t}°. Firth/west coast wind ${d.am}→${d.pm} kn ${CMP(d.dir)}, chop ${d.chop} m. East coast ${d.eam}→${d.epm} kn ${CMP(d.edir)}, swell ${d.sw} m. ${d.mood}`}
 function answer(raw){GOS=[];const r=parseQ(raw),I=r.I,m=r.act,k=r.k,s=r.spot?ARR[r.spot.m][r.spot.si]:null,sm=r.spot?r.spot.m:m;
  const tI=todayI(),def=tI>=0&&tI<=4?tI:0;const dis=r.dis||[0,1,2,3,4],pis=r.pis||[0,1],d1=r.dis?r.dis[0]:def;let h=r.note;
- if(I.help||!r.q)return 'No worries. Ask me about <b>where</b> and <b>when</b> (fishing, diving, crays or swimming), <b>wind</b>, <b>swell</b>, <b>tides</b>, <b>moon</b>, <b>water clarity</b>, <b>rules</b>, <b>bait and rigs</b>, <b>signs to look for</b> or <b>local lore</b>. Name a day, a fish or a spot for a sharper answer.';
+ if(I.help||!r.q)return 'No worries. Ask me about <b>where</b> and <b>when</b> (fishing, diving, crays or swimming), <b>wind</b>, <b>swell</b>, <b>tides</b>, <b>moon</b>, <b>water clarity</b>, <b>rules</b>, <b>bait and rigs</b>, or <b>signs to look for</b>. Name a day, a fish or a spot for a sharper answer.';
  if(/where am i|my location|my position|\bgps\b/.test(r.q))return '📍 Tap <b>◎</b> on the map. It shows where you are, warns you if you\'re in a no-take zone or the cray closure, lists the nearest spots, and can show distance and time back home.';
  if(/\bmeet\b/.test(r.q))return '📌 Pick a spot (or tap ◎ for your position), then tap <b>📌</b> on the map. Choose the day and time and share the link with your mates.';
  if(/windy|weather map|rain radar|wind map/.test(r.q))return '⛅ Tap <b>Weather</b> at the top of the map for Windy\'s live map (wind, gusts, rain, waves, swell, temperature), or tap <b>💨</b> on the map for wind arrows.';
@@ -676,7 +670,7 @@ function answer(raw){GOS=[];const r=parseQ(raw),I=r.I,m=r.act,k=r.k,s=r.spot?ARR
  if(I.rules)parts.push(rulesFor(r,s,sm));
  if(I.how){if(m===0&&k)parts.push(`${FSP[k].e} <b>${FSP[k].n}</b>: ${FSP[k].how} <i>${FSP[k].why}</i>`);else if(m===0)parts.push('🪝 Start simple: half a pilchard on a 4/0–5/0 circle hook with a running sinker. Anchor up-current of structure, berley, and <b>don\'t strike, just wind</b>. Name a fish for specific tips.');else if(m===1&&k===3)parts.push('🦞 Look in cracks, under ledges and at the edges of kelp-covered reef. Measure the tail before you keep it, and telson-clip the ones you take.');else parts.push('Go early on the calm days, dive the lee side of islands and points, and always fly a dive flag.')}
  if(I.signs){const pick=signs.filter(x=>r.q.includes(x[0])||AN(x[1]).split(' ').some(w=>w.length>4&&r.q.includes(w)));parts.push((pick.length?pick:signs.slice(0,3)).slice(0,3).map(x=>`<b>${x[1]}</b>: ${x[3]}`).join('<br>'))}
- if(I.lore){const LZ=lore.filter(x=>!/[āēīōūĀĒĪŌŪ]|Māori|maori|taniwha|maramataka|tikanga|karakia|tangaroa|kaitiaki|\biwi\b|hap[uū]/i.test(x[1]+' '+x[2])),x=LZ.length?LZ[Math.floor(Math.random()*LZ.length)]:null;if(!x){const g=signs[Math.floor(Math.random()*signs.length)];parts.push(`🎣 Old-timers reckon: <b>${g[1]}</b>. ${g[3]}`)}else parts.push(`📜 Here's one the old-timers reckon: <b>${x[1]}</b>. ${x[2]}`)}
+ if(I.lore){const g=signs[Math.floor(Math.random()*signs.length)];parts.push(`🎣 Sign to look for: <b>${g[1]}</b>. ${g[3]}`)}
  const wantPlace=!parts.length||I.when||(/where|best|spot|go\b|good|worth|recommend|should/.test(r.q)&&!I.rules&&!I.how);
  if(s&&(wantPlace||I.when||sm===3)){const rows=days.map((d,di)=>`${d.n} ${pill(SCx(sm,sm===m?k:0,r.spot.si,di,0))}${pill(SCx(sm,sm===m?k:0,r.spot.si,di,1))}`).join(' ');
   let b=null;dis.forEach(di=>pis.forEach(pi=>{const v=SCx(sm,sm===m?k:0,r.spot.si,di,pi);if(!b||v>b[0])b=[v,di,pi]}));
@@ -688,7 +682,7 @@ function answer(raw){GOS=[];const r=parseQ(raw),I=r.I,m=r.act,k=r.k,s=r.spot?ARR
  if(m===0&&k&&!I.how&&!I.rules&&parts.length)parts.push(`<span class="amut">${FSP[k].e} ${FSP[k].size}. Tip: ${FSP[k].how}</span>`);
  return h+parts.join('<div class="asep"></div>')}
 const askEl=document.getElementById('ask'),msgs=document.getElementById('msgs');
-const SUG=['Where to surf Wednesday?','Surf for a learner this weekend?','Best spot tomorrow morning?','Snapper this weekend?','Crays at Tuateawa?','Swell on Wednesday?','Tides Sunday?','Best swim cove Monday?','How do I catch kingfish?','Visibility at the Aldermen?','Is Slipper Island legal to fish?','What do the old-timers reckon?'];
+const SUG=['Where to surf Wednesday?','Surf for a learner this weekend?','Best spot tomorrow morning?','Snapper this weekend?','Crays at Tuateawa?','Swell on Wednesday?','Tides Sunday?','Best swim cove Monday?','How do I catch kingfish?','Visibility at the Aldermen?','Is Slipper Island legal to fish?'];
 document.getElementById('sugg').innerHTML=SUG.map(x=>`<button class="asg">${x}</button>`).join('');
 const say=q=>{msgs.insertAdjacentHTML('beforeend',`<div class="mq">${esc(q)}</div>`);const a=answer(q);const div=document.createElement('div');div.className='ma';div.innerHTML=a;div._g=GOS.slice();msgs.appendChild(div);div.scrollIntoView({block:'start',behavior:'smooth'})};
 const openAsk=()=>{askEl.hidden=false;document.body.classList.add('asking');if(!msgs.children.length)msgs.innerHTML='<div class="ma">G\'day! Fire away, mate. Ask me anything about this week and I\'ll answer straight from the forecast, spots and rules in the app. No internet or AI needed.</div>';setTimeout(()=>document.getElementById('askq').focus({preventScroll:true}),50)};
