@@ -1,0 +1,71 @@
+name: Update forecast
+
+# Runs at 4am and 2pm New Zealand time. GitHub cron is in UTC, so each slot has
+# two triggers (NZDT and NZST); the gate step lets only the right one through.
+on:
+  schedule:
+    - cron: '7 15,16 * * *'   # 4am NZ
+    - cron: '7 1,2 * * *'     # 2pm NZ
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/**', '.github/workflows/update.yml']
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: update-forecast
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Is it 4am or 2pm in NZ?
+        id: gate
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json, os, datetime as dt
+          from zoneinfo import ZoneInfo
+          now = dt.datetime.now(ZoneInfo('Pacific/Auckland'))
+          scheduled = os.environ.get('GITHUB_EVENT_NAME') == 'schedule'
+          ok = (not scheduled) or now.hour in (4, 5, 14, 15)
+          try:
+              gen = dt.datetime.fromisoformat(json.load(open('data.json'))['gen'])
+              if scheduled and (now - gen).total_seconds() < 3 * 3600:
+                  ok = False   # the other trigger for this slot already ran
+          except Exception:
+              pass
+          print('run=' + ('yes' if ok else 'no'))
+          PY
+
+      - name: Build data.json
+        if: steps.gate.outputs.run == 'yes'
+        run: |
+          pip install --quiet ephem==4.2.1
+          python3 scripts/update.py data.json
+
+      - name: Commit and publish
+        if: steps.gate.outputs.run == 'yes'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "forecast-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "Forecast update $(TZ=Pacific/Auckland date '+%a %-d %b %-I%p')"
+          git pull --rebase --quiet
+          git push
+          # Pushes made with GITHUB_TOKEN don't start a Pages build, so ask for one
+          curl -sS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages/builds" || true
