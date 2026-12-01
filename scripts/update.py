@@ -760,20 +760,22 @@ for i, d in enumerate(DATES):
 FULL = dict(zip(WD, WDF))
 order = sorted(range(5), key=lambda i: (-DAYS[i]['s'], i))
 b0 = order[0]
-def dname(i):
-    return 'Today' if i == 0 else 'Tomorrow' if i == 1 else FULL[DAYS[i]['n']]
+def dname(i, start=True):
+    n = 'Today' if i == 0 else 'Tomorrow' if i == 1 else FULL[DAYS[i]['n']]
+    return n if start or i > 1 else n.lower()
 if DAYS[b0]['s'] <= 3:
     hero = 'Tough few days on the water. %s is the best of a bad bunch.' % dname(b0)
 else:
     hero = '%s is the day.' % dname(b0)
-    close = [i for i in order[1:] if DAYS[i]['s'] >= DAYS[b0]['s'] - 1][:2]
+    close = sorted([i for i in order[1:] if DAYS[i]['s'] >= DAYS[b0]['s'] - 1][:2])
     if close:
         bits = []
         for i in close:
             w = DAYS[i]['w']
             extra = ' dawn' if w.startswith('Dawn') else ' east coast' if w == 'East coast' else ''
-            bits.append(dname(i) + extra)
-        hero += ' %s close behind.' % ' & '.join(bits)
+            bits.append(dname(i, False) + extra)
+        tail = ' & '.join(bits)
+        hero += ' %s close behind.' % (tail[0].upper() + tail[1:])
 
 # rain note for the safety chips
 rn = ''
