@@ -435,6 +435,8 @@ def storm(i, pi, z):
 
 # A storm anywhere that day caps boat and water scores: forecasts drift, and fronts arrive early
 DAYSTORM = [any(storm(i, p, z) for z in ('W0', 'W1', 'E4', 'E5') for p in (0, 1)) for i in range(5)]
+DIAG['wind_wg'] = {z: [[round(max(WIN[z][i][p]['w'] for p in (0, 1))), round(max(WIN[z][i][p]['g'] for p in (0, 1)))] for i in range(5)]
+                   for z in ('W0', 'W1', 'E4', 'E5')}
 
 # tide/moon bonus for fishing windows
 def fish_bonus(i, pi):
