@@ -373,7 +373,7 @@ if(LIVE){try{
  const pu=document.getElementById('pulled');if(pu)pu.textContent='forecast updated '+LIVE.pulled;
  document.querySelectorAll('.rnote').forEach(e=>e.innerHTML=LIVE.rain?`That means <b>${LIVE.rain}</b> this week`:'None forecast this week');
  const sw=document.getElementById('swsrc');if(sw)sw.innerHTML=`Swell: <a href="https://open-meteo.com/en/docs/marine-weather-api">Open-Meteo marine model</a> (updated ${LIVE.pulled}).`;
- const st=(LIVE.sst||[]).filter(x=>x!=null);const se=document.getElementById('sst');if(se&&st.length){const a=Math.round(Math.min(...st)),b=Math.round(Math.max(...st));se.textContent=(a===b?a:a+'–'+b)+' °C'}
+ const st=[(LIVE.sst||[])[1]].filter(x=>x!=null);const se=document.getElementById('sst');if(se&&st.length){const a=Math.round(Math.min(...st)),b=Math.round(Math.max(...st));se.textContent=(a===b?a:a+'–'+b)+' °C'}
  const mn=document.getElementById('mnote');if(mn)mn.textContent='Moon phase and bite times are worked out for Thames each update. Ratings follow solunar theory: best around the new and full moon, leanest at the quarters.';
  const cr=document.getElementById('credits');if(cr)cr.hidden=false;
 }catch(e){console.log('live data',e)}}

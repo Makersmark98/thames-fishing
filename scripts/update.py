@@ -431,7 +431,8 @@ def vis(n, i):
 
 def storm(i, pi, z):
     x = WIN[z][i][pi]
-    return x['w'] >= 20 or x['g'] >= 32
+    # ECMWF sea gusts run ~2.5x the mean in showery flow, so lean on the mean wind
+    return x['w'] >= 20 or x['g'] >= 38
 
 # A storm anywhere that day caps boat and water scores: forecasts drift, and fronts arrive early
 DAYSTORM = [any(storm(i, p, z) for z in ('W0', 'W1', 'E4', 'E5') for p in (0, 1)) for i in range(5)]
@@ -479,7 +480,7 @@ for o in SP['FISH']:
             ch = chop(x['w'], o['f'][fidx(x['d'])])
             sw = MAR[mz][i][pi]['h'] * exposure(o['f'], MAR[mz][i][pi]['d']) if o['E'] else 0
             # small boat: the run out matters as much as the spot, so wind costs points everywhere
-            pen = max(0, ch - 0.3) * 7 + max(0, sw - 1.2) * 2 + max(0, x['w'] - 12) * 0.4 + max(0, x['g'] - 25) * 0.15
+            pen = max(0, ch - 0.3) * 7 + max(0, sw - 1.2) * 2 + max(0, x['w'] - 12) * 0.4 + max(0, x['g'] - 30) * 0.15
             pen += 1.5 if x['rain'] > 5 else 0.5 if x['rain'] > 1.5 else 0
             v = vis(o['n'], i)
             if v is not None and v < 2:
@@ -632,7 +633,7 @@ def fish_window(i):
     good = []
     for h in range(h0, h1):
         w = wv('W0', 'wind_speed_10m', d, h); g = wv('W0', 'wind_gusts_10m', d, h) or (w or 0) * 1.4
-        good.append(w is not None and w < 10 and g < 18)
+        good.append(w is not None and w < 10 and g < 25)
     best = (0, None, None); cur = None
     for k, ok in enumerate(good + [False]):
         if ok and cur is None: cur = k
@@ -731,7 +732,9 @@ for i, d in enumerate(DATES):
     if wl == 'Stay home': wm = '%s and %s.' % (wp, skyw)
     # surf
     ul = label(SC['SURF'][us[1]['n']][i][0], SC['SURF'][us[1]['n']][i][1], st_day)
-    if us[0] <= 2 and m5[0]['h'] < 0.4 and not st_day: ul = 'Flat'
+    hb_best = SINFO[us[1]['n']][i][us[2]][0]
+    if not st_day and hb_best < 0.3 and us[0] <= 4: ul = 'Flat'
+    elif not st_day and hb_best < 0.5 and us[0] <= 4: ul = 'Small'
     elif us[0] <= 3 and not st_day:
         onsh = sum(1 for o in SP['SURF'] if 'onshore' in SINFO[o['n']][i][0][1])
         if onsh >= len(SP['SURF']) / 2: ul = 'Onshore'
@@ -740,6 +743,7 @@ for i, d in enumerate(DATES):
     um = 'Swell %s. Best bet %s: ~%.1f m, wind %s, go about %s.' % (swell_txt, short(us[1]['n']), inf[0], inf[1], inf[2])
     if ul == 'Stay home': um = 'Storm surf: %s. Messy and dangerous.' % wind_phrase(round(ea), round(eb), edir).lower()
     elif ul == 'Flat': um = 'Swell %s: too small for most breaks.' % swell_txt
+    elif ul == 'Small': um = 'Small: swell %s. %s gets ~%.1f m with the wind %s. Learner and longboard day; go about %s.' % (swell_txt, short(us[1]['n']), inf[0], inf[1], inf[2])
     DAYS.append(dict(n=n, dt=str(d.day), s=fs[0], w=w_txt, am=int(round(fa)), pm=int(round(fb)), dir=int(round(fdir)),
                      chop=rng(min(chops), max(chops)), sky=sky, t=int(round(max(temp))), hi=t12d(hws[0]) if hws else '–',
                      mood=mood, eam=int(round(ea)), epm=int(round(eb)), edir=int(round(edir)), sw=rng(min(sws), max(sws)),
