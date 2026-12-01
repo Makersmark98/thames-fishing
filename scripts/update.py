@@ -758,21 +758,27 @@ for i, d in enumerate(DATES):
 
 # hero line
 FULL = dict(zip(WD, WDF))
-order = sorted(range(5), key=lambda i: (-DAYS[i]['s'], i))
+# later in the day, today only counts for what's left of it
+HS = [d['s'] for d in DAYS]
+if NOW.hour >= 12:
+    HS[0] = max(SC['FISH'][o['n']][0][1] for o in SP['FISH'])
+if NOW.hour >= 17:
+    HS[0] = -1
+order = sorted(range(5), key=lambda i: (-HS[i], i))
 b0 = order[0]
 def dname(i, start=True):
-    n = 'Today' if i == 0 else 'Tomorrow' if i == 1 else FULL[DAYS[i]['n']]
+    n = ('This afternoon' if NOW.hour >= 12 else 'Today') if i == 0 else 'Tomorrow' if i == 1 else FULL[DAYS[i]['n']]
     return n if start or i > 1 else n.lower()
-if DAYS[b0]['s'] <= 3:
+if HS[b0] <= 3:
     hero = 'Tough few days on the water. %s is the best of a bad bunch.' % dname(b0)
 else:
-    hero = '%s is the day.' % dname(b0)
-    close = sorted([i for i in order[1:] if DAYS[i]['s'] >= DAYS[b0]['s'] - 1][:2])
+    hero = ('%s is the pick.' if b0 == 0 and NOW.hour >= 12 else '%s is the day.') % dname(b0)
+    close = sorted([i for i in order[1:] if HS[i] >= HS[b0] - 1][:2])
     if close:
         bits = []
         for i in close:
             w = DAYS[i]['w']
-            extra = ' dawn' if w.startswith('Dawn') else ' east coast' if w == 'East coast' else ''
+            extra = ' dawn' if w.startswith('Dawn') and not (i == 0 and NOW.hour >= 8) else ' east coast' if w == 'East coast' else ''
             bits.append(dname(i, False) + extra)
         tail = ' & '.join(bits)
         hero += ' %s close behind.' % (tail[0].upper() + tail[1:])
