@@ -1,11 +1,10 @@
 name: Update forecast
 
-# Runs at 4am and 2pm New Zealand time. GitHub cron is in UTC, so each slot has
-# two triggers (NZDT and NZST); the gate step lets only the right one through.
+# Updates at 4am and 2pm New Zealand time. GitHub often starts cron jobs hours
+# late or skips them, so it checks hourly and updates once per slot.
 on:
   schedule:
-    - cron: '7 15,16 * * *'   # 4am NZ
-    - cron: '7 1,2 * * *'     # 2pm NZ
+    - cron: '23 * * * *'      # hourly check; the gate below only lets the 4am and 2pm updates through
   workflow_dispatch:
   push:
     branches: [main]
@@ -36,15 +35,19 @@ jobs:
           python3 - >> "$GITHUB_OUTPUT" <<'PY'
           import json, os, datetime as dt
           from zoneinfo import ZoneInfo
-          now = dt.datetime.now(ZoneInfo('Pacific/Auckland'))
+          nz = ZoneInfo('Pacific/Auckland')
+          now = dt.datetime.now(nz)
           scheduled = os.environ.get('GITHUB_EVENT_NAME') == 'schedule'
-          ok = (not scheduled) or now.hour in (4, 5, 14, 15)
-          try:
-              gen = dt.datetime.fromisoformat(json.load(open('data.json'))['gen'])
-              if scheduled and (now - gen).total_seconds() < 3 * 3600:
-                  ok = False   # the other trigger for this slot already ran
-          except Exception:
-              pass
+          # most recent 4am or 2pm slot that has already passed
+          slots = [dt.datetime.combine(now.date() - dt.timedelta(days=d), dt.time(h), nz) for d in (0, 1) for h in (4, 14)]
+          slot = max(t for t in slots if t <= now)
+          ok = True
+          if scheduled:
+              try:
+                  gen = dt.datetime.fromisoformat(json.load(open('data.json'))['gen'])
+                  ok = gen < slot   # GitHub often runs cron jobs hours late, so catch up on the next hourly check
+              except Exception:
+                  ok = True
           print('run=' + ('yes' if ok else 'no'))
           PY
 
